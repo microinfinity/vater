@@ -15,6 +15,7 @@ cpp = meson.get_compiler('cpp')
 nisaba_dep      = dependency('nisaba', required : true)
 backend_os_lib  = cpp.find_library('nisaba_backend_os', required : true)
 threads_dep     = dependency('threads', required : true)
+dbus_dep        = dependency('dbus-1', required : false)
 wayland_dep     = dependency('wayland-client', required : false)
 gl_dep          = dependency('gl', required : false)
 glew_dep        = dependency('glew', required : false)
@@ -120,6 +121,10 @@ vater_deps = [
 if wayland_dep.found()
   vater_deps += wayland_dep
 endif
+if dbus_dep.found()
+  vater_deps += dbus_dep
+  vater_cpp_args += '-DVATER_HAS_DBUS=1'
+endif
 if gl_dep.found()
   vater_deps += gl_dep
 endif
@@ -153,6 +158,7 @@ vater_app_sources = files(
   'src/ui/search_overlay.cpp',
   'src/ui/command_palette.cpp',
   'src/ui/context_menu.cpp',
+  'src/ui/global_menu_exporter.cpp',
   'src/ui/quake_mode.cpp',
   'src/ui/preview_panel.cpp',
   'src/ui/app.cpp',

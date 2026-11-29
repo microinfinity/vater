@@ -73,6 +73,7 @@ VaterApp::VaterApp(AppLaunchOptions opts, float width, float height)
 }
 
 VaterApp::~VaterApp() {
+    global_menu_.stop();
     theme_client_.stop();
     config_watcher_.stop();
     for (auto& tab : tabs_) {
@@ -105,6 +106,12 @@ void VaterApp::initialize(nisaba::backend_os::Platform* platform,
     }
 
     create_new_tab(opts_.working_dir);
+    global_menu_.start(GlobalMenuToggleState{
+        .bidi_enabled = cfg_.bidi_enabled,
+        .ligatures = cfg_.ligatures,
+        .crt_effect = cfg_.crt_effect,
+        .preview_open = preview_panel_.is_open(),
+    });
     request_redraw();
 }
 
@@ -449,6 +456,17 @@ void VaterApp::update(float dt) {
     if (config_watcher_.poll_changed()) {
         reload_config();
     }
+
+    // Drain Sovereign Global Menu activations on the UI thread & keep checkmarks in sync
+    for (config::Action act : global_menu_.take_pending_actions()) {
+        execute_action(act);
+    }
+    global_menu_.sync_toggle_state(GlobalMenuToggleState{
+        .bidi_enabled = cfg_.bidi_enabled,
+        .ligatures = cfg_.ligatures,
+        .crt_effect = cfg_.crt_effect,
+        .preview_open = preview_panel_.is_open(),
+    });
 
     // Drain queued OSC 52 clipboard writes on the UI thread
     if (platform_) {

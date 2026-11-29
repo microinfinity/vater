@@ -21,6 +21,7 @@
 #include "theme_client.hpp"
 #include "ui/command_palette.hpp"
 #include "ui/context_menu.hpp"
+#include "ui/global_menu_exporter.hpp"
 #include "ui/input_encoder.hpp"
 #include "ui/preview_panel.hpp"
 #include "ui/quake_mode.hpp"
@@ -175,6 +176,7 @@ private:
     CommandPalette command_palette_;
     ContextMenu context_menu_;
     PreviewPanel preview_panel_;
+    GlobalMenuExporter global_menu_;
 
     // Mouse, Selection, Double/Triple-click, Hover Link & Paste Confirmation state
     float mouse_x_{0.0f};
